@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Library Database Management System">
+  <title>Library Management System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js" defer></script>
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+
+  <main id="auth-screen" class="auth-screen">
+    <section class="auth-card">
+      <div class="brand-mark">L</div>
+      <p class="eyebrow">LIBRARY SYSTEM</p>
+      <h1>Welcome back</h1>
+      <p class="muted">Sign in to manage your library.</p>
+      <form id="login-form" class="stack">
+        <label>Email address<input id="login-email" type="email" required placeholder="you@example.com"></label>
+        <label>Password<input id="login-password" type="password" required placeholder="Your password"></label>
+        <button class="btn primary full" type="submit">Sign in</button>
+      </form>
+      <p class="auth-switch">New librarian? <button id="show-signup" class="text-button" type="button">Create account</button></p>
+      <form id="signup-form" class="stack hidden">
+        <label>Full name<input id="signup-name" required maxlength="100" placeholder="Full name"></label>
+        <label>Email address<input id="signup-email" type="email" required placeholder="you@example.com"></label>
+        <label>Password<input id="signup-password" type="password" minlength="8" required placeholder="At least 8 characters"></label>
+        <button class="btn primary full" type="submit">Create account</button>
+        <p class="small muted">New accounts receive the member role. An administrator can promote staff accounts in Supabase.</p>
+      </form>
+    </section>
+  </main>
+
+  <div id="app-shell" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="side-brand"><span class="brand-mark small-mark">L</span><span>Library<span class="brand-light">Desk</span></span></div>
+      <div class="side-caption">WORKSPACE</div>
+      <nav class="nav">
+        <button class="nav-link active" data-page="dashboard"><span>▦</span> Dashboard</button>
+        <button class="nav-link" data-page="books"><span>▤</span> Books</button>
+        <button class="nav-link" data-page="members"><span>♙</span> Members</button>
+        <button class="nav-link" data-page="borrowings"><span>⇄</span> Borrowing</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="user-mini"><div class="avatar" id="user-avatar">U</div><div><strong id="user-name">User</strong><small id="user-role">Member</small></div></div>
+        <button id="logout-btn" class="logout-btn">↪ Sign out</button>
+      </div>
+    </aside>
+
+    <section class="main-area">
+      <header class="topbar">
+        <div><p class="eyebrow" id="date-label">LIBRARY WORKSPACE</p><h2 id="page-heading">Dashboard</h2></div>
+        <div class="topbar-right"><span class="status-dot"></span><span id="top-user">Signed in</span></div>
+      </header>
+
+      <section id="dashboard-page" class="page">
+        <div class="welcome-row"><div><h1>Good to see you <span id="welcome-name">there</span>.</h1><p class="muted">Here is an overview of your library activity.</p></div><button class="btn primary" data-go="books">＋ Manage books</button></div>
+        <div class="stats-grid">
+          <article class="stat-card"><div class="stat-top"><span>Total books</span><span class="stat-icon blue">▤</span></div><strong id="stat-books">—</strong><small>Book titles in catalogue</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Registered members</span><span class="stat-icon purple">♙</span></div><strong id="stat-members">—</strong><small>Library accounts</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Currently borrowed</span><span class="stat-icon orange">⇄</span></div><strong id="stat-borrowed">—</strong><small>Active borrowing records</small></article>
+          <article class="stat-card"><div class="stat-top"><span>Available copies</span><span class="stat-icon green">✓</span></div><strong id="stat-available">—</strong><small>Ready to issue</small></article>
+        </div>
+        <div class="panel">
+          <div class="panel-heading"><div><h3>Recent borrowing activity</h3><p class="muted">Latest issue and return records</p></div><button class="text-button" data-go="borrowings">View all →</button></div>
+          <div class="table-wrap"><table><thead><tr><th>Member</th><th>Book</th><th>Issue date</th><th>Due date</th><th>Status</th></tr></thead><tbody id="recent-table"><tr><td colspan="5" class="empty">Loading records...</td></tr></tbody></table></div>
+        </div>
+      </section>
+
+      <section id="books-page" class="page hidden">
+        <div class="page-toolbar"><div><h1>Book catalogue</h1><p class="muted">Add, update and search the library collection.</p></div><button id="add-book-btn" class="btn primary staff-only">＋ Add book</button></div>
+        <div class="filter-row"><input id="book-search" class="search-input" placeholder="Search title, author, ISBN or category..."><span id="book-count" class="muted small"></span></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th>Book</th><th>Author</th><th>Category</th><th>ISBN</th><th>Copies</th><th>Availability</th><th class="staff-only">Actions</th></tr></thead><tbody id="books-table"></tbody></table></div></div>
+      </section>
+
+      <section id="members-page" class="page hidden">
+        <div class="page-toolbar"><div><h1>Library members</h1><p class="muted">View registered member accounts.</p></div></div>
+        <div class="filter-row"><input id="member-search" class="search-input" placeholder="Search name, email or student ID..."></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th>Member</th><th>Email</th><th>Phone</th><th>Student ID</th><th>Role</th></tr></thead><tbody id="members-table"></tbody></table></div></div>
+      </section>
+
+      <section id="borrowings-page" class="page hidden">
+        <div class="page-toolbar"><div><h1>Borrowing records</h1><p class="muted">Issue books and record returned copies.</p></div><button id="issue-book-btn" class="btn primary staff-only">＋ Issue a book</button></div>
+        <div class="filter-row"><select id="borrowing-filter" class="search-input"><option value="all">All records</option><option value="borrowed">Currently borrowed</option><option value="returned">Returned</option></select></div>
+        <div class="panel"><div class="table-wrap"><table><thead><tr><th>Member</th><th>Book</th><th>Issue date</th><th>Due date</th><th>Return date</th><th>Status</th><th class="staff-only">Action</th></tr></thead><tbody id="borrowings-table"></tbody></table></div></div>
+      </section>
+      <footer>Library Database Management System <span>Version 1.0</span></footer>
+    </section>
+  </div>
+
+  <dialog id="book-dialog" class="modal">
+    <form id="book-form" class="modal-form">
+      <div class="modal-head"><div><p class="eyebrow">CATALOGUE</p><h2 id="book-dialog-title">Add a book</h2></div><button type="button" class="icon-button" data-close="book-dialog">✕</button></div>
+      <input id="book-id" type="hidden">
+      <label>Book title<input id="book-title" required maxlength="200"></label>
+      <label>Author<input id="book-author" required maxlength="150"></label>
+      <label>Category<select id="book-category" required></select></label>
+      <label>ISBN<input id="book-isbn" maxlength="30" placeholder="Optional"></label>
+      <label>Publisher<input id="book-publisher" maxlength="150" placeholder="Optional"></label>
+      <div class="form-grid"><label>Total copies<input id="book-total" type="number" min="0" value="1" required></label><label>Available copies<input id="book-available" type="number" min="0" value="1" required></label></div>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="book-dialog">Cancel</button><button class="btn primary" type="submit">Save book</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="issue-dialog" class="modal">
+    <form id="issue-form" class="modal-form">
+      <div class="modal-head"><div><p class="eyebrow">CIRCULATION</p><h2>Issue a book</h2></div><button type="button" class="icon-button" data-close="issue-dialog">✕</button></div>
+      <label>Member<select id="issue-member" required></select></label>
+      <label>Book<select id="issue-book" required></select></label>
+      <label>Due date<input id="issue-due" type="date" required></label>
+      <div class="modal-actions"><button type="button" class="btn secondary" data-close="issue-dialog">Cancel</button><button class="btn primary" type="submit">Confirm issue</button></div>
+    </form>
+  </dialog>
+</body>
+</html>
