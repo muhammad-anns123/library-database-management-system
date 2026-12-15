@@ -102,3 +102,7 @@ Relationships follow the proposal: one user can have many borrowing records; one
 
 ## Scope notes
 Online reservations, automated overdue emails, fine calculation workflows, recommendations, barcode scanning, and student self-service history enhancements are future features in the proposal and are not implemented in this MVP.
+
+## UI/UX design documentation
+
+See [`UI-UX-DESIGN.md`](UI-UX-DESIGN.md) for the premium visual direction, design tokens, screen layouts, reusable components, responsive behaviour, accessibility checklist, role-aware experience and acceptance criteria.
